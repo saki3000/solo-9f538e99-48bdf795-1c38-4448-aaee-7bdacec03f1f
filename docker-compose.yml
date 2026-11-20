@@ -5,8 +5,15 @@ services:
     ports:
       - "8000:8000"        # HTTP API / /docs
       - "9999:9999/udp"    # 本地回显端（容器内探测默认走 127.0.0.1，此映射供宿主机手工验证）
+      - "9998:9998/udp"    # 独立 IPv4 UDP 限速转发口（按实收 DSCP 识别告警，保留 DSCP 转发到回显端）
     environment:
-      ECHO_HOST: 0.0.0.0        # 回显端监听地址
-      ECHO_PORT: "9999"         # 回显端 UDP 端口
+      ECHO_HOST: 0.0.0.0            # 回显端监听地址
+      ECHO_PORT: "9999"             # 回显端 UDP 端口
       PROBE_TARGET_HOST: 127.0.0.1  # 探测默认目标（容器内本地回显端）
+      # 限速转发口
+      FORWARD_HOST: 0.0.0.0         # 转发口监听地址
+      FORWARD_PORT: "9998"          # 转发口 UDP 端口
+      FORWARD_TARGET_HOST: 127.0.0.1  # 转发目标（本地回显端）
+      FORWARD_TARGET_PORT: "9999"
+      FORWARD_SEND_INTERVAL_MS: "200"  # 相邻发包最小间隔（毫秒），需求固定 200
     restart: unless-stopped
